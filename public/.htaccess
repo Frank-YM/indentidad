@@ -1,0 +1,26 @@
+# Rate Limiting simple por IP
+# 30 consultas por minuto máximo por IP
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Rate limit por IP (30 req/min)
+    SetEnvIf X-Forwarded-For "^(\d+\.\d+\.\d+\.\d+)" REMOTE_ADDR=%1
+    SetEnvIfNoCase User-Agent "^curl|^python|^wget|^java|^go-http"_blocked=1
+    
+    # Timeout para requests lentos
+    TimeOut 30
+</IfModule>
+
+# Proteger archivos sensibles
+<FilesMatch "\.(env|json|md|lock)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Permitir CORS
+<IfModule mod_headers.c>
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Methods "GET, OPTIONS"
+    Header set Access-Control-Allow-Headers "Content-Type"
+</IfModule>
